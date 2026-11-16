@@ -1,0 +1,79 @@
+# ==========================================
+# İşletim Sistemi Dosyaları (OS Files)
+# ==========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# ==========================================
+# Editör ve IDE Dosyaları
+# ==========================================
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# ==========================================
+# Node.js ve Paket Yöneticileri (Gelecekteki olası araçlar için)
+# ==========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ==========================================
+# Chrome Eklenti Paketleme ve Sertifikalar
+# ==========================================
+*.pem
+*.crx
+*.zip
+dist/
+build/
+out/
+
+# ==========================================
+# Kazıma / Dışa Aktarılan Veri Dosyaları (Exports & Scraped Data)
+# ==========================================
+# manifest.json dosyasını korumak için doğrudan *.json yerine dışa aktarma kalıpları:
+exports/
+data/
+downloads/
+trendyol_*.csv
+trendyol_*.json
+trendyol_*.xlsx
+*.export.csv
+*.export.json
+
+# ==========================================
+# Çevresel Değişkenler ve Gizli Anahtarlar (Env & Secrets)
+# ==========================================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+
+# ==========================================
+# Geçici Dosyalar ve Günlükler (Logs & Temp)
+# ==========================================
+*.log
+logs/
+temp/
+tmp/
+.cache/
+

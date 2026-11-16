@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Trendyol Genel Marka Avcısı</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <div class="popup-header">
+      <div class="header-brand">
+        <span class="brand-badge">TY</span>
+        <div>
+          <h2>Marka Avcısı</h2>
+          <span class="brand-sub">Genel Marka &amp; Scraper</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Tab Status -->
+    <div id="tab-status-card" class="card">
+      <div id="status-indicator" class="status-indicator ready"></div>
+      <div class="status-text">
+        <div id="status-title" class="status-title">Trendyol Hazır</div>
+        <div id="status-desc" class="status-desc">Sayfadaki genel markalı ürünler taranabilir.</div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button id="btn-open-panel" class="btn btn-primary">
+        🚀 Paneli Aç &amp; Taramaya Başla
+      </button>
+
+      <button id="btn-view-results" class="btn btn-outline" style="display: none;">
+        🖼️ Sonuçları Ayrı Sayfada Aç
+      </button>
+
+      <button id="btn-go-bestseller" class="btn btn-outline">
+        🛍️ Çok Satanlar Kategorisini Aç
+      </button>
+    </div>
+
+    <div class="quick-info">
+      <h4>Nasıl Kullanılır?</h4>
+      <ol>
+        <li>Trendyol'da herhangi bir kategori veya çok satanlar sayfasına gidin.</li>
+        <li>Sayfanın sağ alt köşesinde beliren <b>Genel Marka Avcısı</b> panelinden <b>"Taramayı Başlat"</b>a tıklayın.</li>
+        <li>Uygulama otomatik olarak aşağı kaydırır, markasız/genel markalı ürünleri toplar.</li>
+        <li>İstediğiniz an <b>Excel (CSV)</b>, <b>JSON</b> veya <b>Kopyala</b> ile listeyi kaydedin.</li>
+      </ol>
+    </div>
+
+    <div class="footer">
+      <span>v1.0.0 • Trendyol Scraper &amp; Exporter</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
+

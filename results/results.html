@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Genel Markalı Ürünler - Trendyol Marka Avcısı</title>
+  <link rel="stylesheet" href="results.css">
+</head>
+<body>
+  <!-- Header Bar -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="header-logo">🏷️</div>
+      <div>
+        <h1 id="page-title">Genel Markalı Ürün Listesi</h1>
+        <p id="page-meta">Yükleniyor...</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-primary" id="btn-export-csv" title="Excel ile uyumlu CSV indir">
+        📊 Excel (CSV) İndir
+      </button>
+      <button class="btn btn-secondary" id="btn-export-json" title="JSON indir">
+        📑 JSON
+      </button>
+      <button class="btn btn-secondary" id="btn-print" title="Yazdır veya PDF olarak kaydet">
+        🖨️ Yazdır / PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Sticky Stats & Search Bar -->
+  <div class="toolbar-sticky">
+    <div class="toolbar-content">
+      <!-- Search & Filters -->
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Ürün adı veya markada ara..." />
+      </div>
+
+      <!-- Sort Selection -->
+      <div class="sort-box">
+        <label for="sort-select">Sırala:</label>
+        <select id="sort-select">
+          <option value="default">Varsayılan (Tarama Sırası)</option>
+          <option value="price-asc">Fiyat: Düşükten Yükseğe</option>
+          <option value="price-desc">Fiyat: Yüksekten Düşüğe</option>
+          <option value="rating-desc">En Yüksek Puanlı</option>
+          <option value="reviews-desc">En Çok Yorum Alan</option>
+        </select>
+      </div>
+
+      <!-- Quick Summary Badges -->
+      <div class="summary-chips">
+        <span class="chip" id="chip-total">Toplam: <b>0</b> Ürün</span>
+        <span class="chip" id="chip-avg-price">Ort. Fiyat: <b>-</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Product List Container (Alt alta düzen) -->
+  <main class="main-container">
+    <div id="product-list" class="product-list-vertical">
+      <!-- Ürün kartları buraya dinamik olarak eklenecek -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="empty-state" style="display: none;">
+      <div class="empty-icon">🔍</div>
+      <h2>Ürün Bulunamadı</h2>
+      <p>Arama kriterlerinize uygun ürün bulunamadı veya henüz tarama verisi aktarılmadı.</p>
+    </div>
+  </main>
+
+  <script src="../utils/exporter.js"></script>
+  <script src="results.js"></script>
+</body>
+</html>
+
