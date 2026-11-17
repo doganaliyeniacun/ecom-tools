@@ -24,6 +24,11 @@ const Exporter = {
       'İndirim Oranı',
       'Değerlendirme Puanı',
       'Yorum Sayısı',
+      'Satıcı Unvanı',
+      'Satıcı Mersis No',
+      'Satıcı Vergi No',
+      'Satıcı Adresi',
+      'Satıcı Telefon',
       'Ürün Linki',
       'Görsel URL',
       'Tespit Zamanı'
@@ -35,19 +40,27 @@ const Exporter = {
       return `"${str}"`;
     };
 
-    const rows = items.map(item => [
-      escapeCsv(item.id || ''),
-      escapeCsv(item.brand || 'Genel Marka'),
-      escapeCsv(item.title || ''),
-      escapeCsv(item.price || ''),
-      escapeCsv(item.originalPrice || ''),
-      escapeCsv(item.discount || ''),
-      escapeCsv(item.rating || ''),
-      escapeCsv(item.reviewCount || ''),
-      escapeCsv(item.url || ''),
-      escapeCsv(item.imageUrl || ''),
-      escapeCsv(item.scrapedAt || new Date().toLocaleString('tr-TR'))
-    ]);
+    const rows = items.map(item => {
+      const s = item.seller || {};
+      return [
+        escapeCsv(item.id || ''),
+        escapeCsv(item.brand || 'Genel Marka'),
+        escapeCsv(item.title || ''),
+        escapeCsv(item.price || ''),
+        escapeCsv(item.originalPrice || ''),
+        escapeCsv(item.discount || ''),
+        escapeCsv(item.rating || ''),
+        escapeCsv(item.reviewCount || ''),
+        escapeCsv(s.title || item.sellerTitle || ''),
+        escapeCsv(s.mersis || item.sellerMersis || ''),
+        escapeCsv(s.taxNo || item.sellerTaxNo || ''),
+        escapeCsv(s.address || item.sellerAddress || ''),
+        escapeCsv(s.phone || item.sellerPhone || ''),
+        escapeCsv(item.url || ''),
+        escapeCsv(item.imageUrl || ''),
+        escapeCsv(item.scrapedAt || new Date().toLocaleString('tr-TR'))
+      ];
+    });
 
     // UTF-8 BOM (\uFEFF) sayesinde Excel Türkçe karakterleri (ş, ğ, ç, ö, ü, ı) bozulmadan açar
     const csvContent = '\uFEFF' + [

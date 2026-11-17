@@ -12,6 +12,7 @@ Trendyol üzerinde Çok Satanlar (`/cok-satanlar`) ve tüm kategori sayfalarınd
 - 📊 **Excel Uyumlu CSV Dışa Aktarma:** `UTF-8 BOM` ve `;` ayırıcısı ile kaydedilir. Excel'de çift tıkladığınızda tüm Türkçe karakterler (`ş, ğ, ç, ö, ü, ı`) bozulmadan sütunlara ayrılmış olarak açılır.
 - 📋 **Tek Tıkla Pano'ya Kopyalama (Clipboard):** Verileri tek tıkla kopyalayıp Google E-Tablolar (Sheets) veya Excel'e doğrudan yapıştırabilirsiniz.
 - 🖼️ **Ayrı Sayfada Görsellerle Alt Alta Görüntüleme:** Tarama bittiğinde tek tıkla açılan bağımsız sonuç sayfasında tüm ürünleri büyük görselleri, puanları, fiyatları ve doğrudan satın alma/inceleme bağlantıları ile alt alta inceleyebilirsiniz. Ayrıca bu sayfada canlı arama ve fiyata göre artan/azalan sıralama yapabilirsiniz.
+- 🏢 **Arka Planda Mesafeli Satış Sözleşmesinden Satıcı Bilgisi Çekme:** Sonuç sayfasındaki *"Satıcı Bilgilerini Gör"* butonu sayesinde ürün kullanıcıya hissettirilmeden arka planda sepete eklenir, `https://www.trendyol.com/sepetim/odeme` adresindeki Mesafeli Satış Sözleşmesi taranır ve satıcının resmi Ticaret Unvanı, MERSİS No, Vergi Kimlik No, Adres ve Telefon bilgileri ayıklanıp sunulur.
 - 📑 **JSON Formatı Desteği:** Veriyi yazılımsal olarak işlemek isteyenler için tam detaylı JSON çıktısı verir.
 - 🪟 **Modern Yüzen Dashboard (Floating UI):** Sayfa üzerinde draggable, küçültülebilir ve gerçek zamanlı sayaçlara sahip modern panel.
 
@@ -59,6 +60,11 @@ Excel veya JSON çıktısında her ürün için şu bilgiler toplanır:
 | **Orijinal Fiyat** | İndirimsiz liste fiyatı (varsa) | `299,00 TL` |
 | **Değerlendirme** | Kullanıcı puanı | `4.6` |
 | **Yorum Sayısı** | Toplam değerlendirme adedi | `(1240)` |
+| **Satıcı Unvanı** | Mesafeli Sözleşmeden çekilen resmi firma adı | `ESETTE GIDA İNŞAAT KOZMETİK...` |
+| **Satıcı MERSİS** | Satıcının MERSİS numarası | `0379076062400001` |
+| **Satıcı VKN** | Satıcının Vergi Kimlik Numarası | `3790760624` |
+| **Satıcı Adresi** | Satıcının resmi tebligat adresi | `ALANLI MAH. 3393 SK. No:25 A...` |
+| **Satıcı Telefon** | Satıcının iletişim telefonu / faksı | `5424428442` |
 | **Ürün Linki** | Doğrudan ürün sayfasına giden bağlantı | `https://www.trendyol.com/...-p-874391204` |
 | **Görsel URL** | Ürün fotoğrafının CDN linki | `https://cdn.dsmcdn.com/mnresize/...` |
 | **Tespit Zamanı**| Kazıma zaman damgası | `16.11.2026 14:10:00` |

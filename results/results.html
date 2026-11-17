@@ -73,7 +73,165 @@
     </div>
   </main>
 
+  <!-- Satıcı Bilgileri Modalı -->
+  <div id="seller-modal-overlay" class="modal-overlay" style="display: none;">
+    <div class="modal-card" id="seller-modal">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <div class="modal-badge-icon">🏢</div>
+          <div>
+            <h3 class="modal-title">Satıcı Bilgileri</h3>
+            <p class="modal-subtitle">Mesafeli Satış Sözleşmesi Verileri</p>
+          </div>
+        </div>
+        <button class="modal-btn-close" id="modal-close-btn" title="Kapat">✕</button>
+      </div>
+
+      <!-- Product Summary Banner -->
+      <div class="modal-product-strip" id="modal-product-strip">
+        <img id="modal-prod-img" src="" alt="Ürün Görseli" />
+        <div class="modal-prod-info">
+          <div class="modal-prod-title" id="modal-prod-title">Ürün Başlığı</div>
+          <div class="modal-prod-price" id="modal-prod-price">-</div>
+        </div>
+      </div>
+
+      <!-- State: Loading -->
+      <div class="modal-state" id="modal-state-loading" style="display: none;">
+        <div class="loading-spinner"></div>
+        <h4 id="loading-step-title">Arka Planda Bilgiler Alınıyor...</h4>
+        <p class="loading-step-desc" id="loading-step-desc">Ürün sepete ekleniyor ve ödeme sayfası taranıyor. Lütfen bekleyin.</p>
+        <div class="loading-progress-steps">
+          <div class="step-item active" id="step-1">
+            <span class="step-dot"></span> 1. Ürün Sepete Ekleniyor
+          </div>
+          <div class="step-item" id="step-2">
+            <span class="step-dot"></span> 2. Ödeme Adımına Bağlanılıyor
+          </div>
+          <div class="step-item" id="step-3">
+            <span class="step-dot"></span> 3. Mesafeli Sözleşme Taranıyor
+          </div>
+        </div>
+        <button class="btn btn-secondary modal-cancel-btn" id="btn-cancel-fetch">İptal Et</button>
+      </div>
+
+      <!-- State: Not Logged In -->
+      <div class="modal-state modal-state-warning" id="modal-state-login" style="display: none;">
+        <div class="warning-icon">🔒</div>
+        <h4>Trendyol Hesabına Giriş Gerekli</h4>
+        <p>
+          Trendyol, mesafeli satış sözleşmesini ve satıcının resmi ticaret bilgilerini yalnızca 
+          <b>giriş yapmış kullanıcılar</b> için ödeme sayfasında (<code>/sepetim/odeme</code>) üretmektedir.
+        </p>
+        <div class="login-action-box">
+          <button class="btn btn-primary" id="btn-modal-login">
+            🔑 Trendyol'a Giriş Yap
+          </button>
+          <button class="btn btn-secondary" id="btn-open-paste-view">
+            📝 Sözleşme Metnini Yapıştır
+          </button>
+        </div>
+        <p class="login-note">
+          Giriş yaptıktan sonra bu pencereyi kapatıp "Satıcı Bilgileri" butonuna tekrar basabilirsiniz.
+        </p>
+      </div>
+
+      <!-- State: Error -->
+      <div class="modal-state modal-state-danger" id="modal-state-error" style="display: none;">
+        <div class="error-icon">⚠️</div>
+        <h4>Bilgiler Alınamadı</h4>
+        <p id="modal-error-msg">Bir hata oluştu.</p>
+        <div class="modal-error-actions">
+          <button class="btn btn-primary" id="btn-retry-fetch">Tekrar Dene</button>
+          <button class="btn btn-secondary" id="btn-open-paste-view-from-err">Metin Yapıştırarak Çözümle</button>
+        </div>
+      </div>
+
+      <!-- State: Manual Paste -->
+      <div class="modal-state" id="modal-state-paste" style="display: none;">
+        <h4>Mesafeli Satış Sözleşmesi Metnini Yapıştırın</h4>
+        <p class="paste-desc">Ödeme sayfasında gördüğünüz sözleşme metnini kopyalayıp buraya yapıştırarak anında çözümleyebilirsiniz:</p>
+        <textarea id="paste-textarea" placeholder="MESAFELİ SATIŞ SÖZLEŞMESİ... 5. SATICI BİLGİLERİ..."></textarea>
+        <div class="paste-actions">
+          <button class="btn btn-primary" id="btn-parse-pasted">🔍 Çözümle ve Getir</button>
+          <button class="btn btn-secondary" id="btn-cancel-paste">Vazgeç</button>
+        </div>
+      </div>
+
+      <!-- State: Success (Seller Info Cards) -->
+      <div class="modal-state" id="modal-state-success" style="display: none;">
+        <div class="seller-fields-grid">
+          <!-- Unvan -->
+          <div class="field-card full-width">
+            <div class="field-label">🏢 Satıcının Ticaret Unvanı / Adı:</div>
+            <div class="field-value-row">
+              <span class="field-value highlight" id="seller-val-title">-</span>
+              <button class="btn-copy-field" data-target="seller-val-title" title="Kopyala">📋</button>
+            </div>
+          </div>
+
+          <!-- Mersis -->
+          <div class="field-card">
+            <div class="field-label">🔢 MERSİS Numarası:</div>
+            <div class="field-value-row">
+              <span class="field-value" id="seller-val-mersis">-</span>
+              <button class="btn-copy-field" data-target="seller-val-mersis" title="Kopyala">📋</button>
+            </div>
+          </div>
+
+          <!-- Vergi No -->
+          <div class="field-card">
+            <div class="field-label">🏛️ Vergi Kimlik Numarası:</div>
+            <div class="field-value-row">
+              <span class="field-value" id="seller-val-tax">-</span>
+              <button class="btn-copy-field" data-target="seller-val-tax" title="Kopyala">📋</button>
+            </div>
+          </div>
+
+          <!-- Telefon & Faks -->
+          <div class="field-card">
+            <div class="field-label">📞 Telefon & Faks:</div>
+            <div class="field-value-row">
+              <span class="field-value" id="seller-val-phone">-</span>
+              <button class="btn-copy-field" data-target="seller-val-phone" title="Kopyala">📋</button>
+            </div>
+          </div>
+
+          <!-- Adres -->
+          <div class="field-card full-width">
+            <div class="field-label">📍 Satıcının Adresi:</div>
+            <div class="field-value-row">
+              <span class="field-value" id="seller-val-address">-</span>
+              <button class="btn-copy-field" data-target="seller-val-address" title="Kopyala">📋</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Raw Contract -->
+        <details class="contract-accordion" id="contract-accordion">
+          <summary class="accordion-summary">📄 Orijinal Sözleşme Metnini İncele</summary>
+          <pre class="raw-contract-pre" id="seller-val-raw-contract"></pre>
+        </details>
+
+        <!-- Footer Buttons -->
+        <div class="modal-footer-actions">
+          <button class="btn btn-primary" id="btn-copy-all-seller">
+            📋 Tüm Bilgileri Kopyala
+          </button>
+          <button class="btn btn-secondary" id="btn-go-checkout">
+            🛒 Ödeme Sayfasını Aç ↗
+          </button>
+          <button class="btn btn-secondary" id="btn-close-modal-bottom">
+            Kapat
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="../utils/exporter.js"></script>
+  <script src="../utils/seller-parser.js"></script>
   <script src="results.js"></script>
 </body>
 </html>

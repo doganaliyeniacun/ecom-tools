@@ -5,8 +5,18 @@
   "description": "Trendyol çok satanlar ve kategorilerdeki genel markalı ürünleri otomatik scroll ile tarar, listeler ve görselleriyle ayrı sayfada alt alta görüntüler.",
   "permissions": [
     "storage",
-    "activeTab"
+    "activeTab",
+    "tabs",
+    "scripting",
+    "cookies"
   ],
+  "host_permissions": [
+    "https://*.trendyol.com/*",
+    "http://*.trendyol.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_popup": "popup/popup.html",
     "default_icon": {
@@ -43,7 +53,8 @@
         "results/results.html",
         "results/results.css",
         "results/results.js",
-        "utils/exporter.js"
+        "utils/exporter.js",
+        "utils/seller-parser.js"
       ],
       "matches": [
         "https://*.trendyol.com/*",
