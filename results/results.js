@@ -17,23 +17,24 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 /**
- * Ürün verilerini chrome.storage.local veya localStorage / URL parametrelerinden yükler
+ * Ürün verilerini chrome.storage.local veya localStorage'dan yükler.
+ * Eski/hatalı önbelleği temizleyerek taze veri akışı sağlar.
  */
 async function loadData() {
   if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
     try {
-      const data = await chrome.storage.local.get(['lastScrapedProducts', 'lastScrapedMeta', 'seller_cache']);
+      // Eski hatalı satıcı önbelleğini temizle
+      chrome.storage.local.remove(['seller_cache']);
+
+      const data = await chrome.storage.local.get(['lastScrapedProducts', 'lastScrapedMeta']);
       if (data.lastScrapedProducts && data.lastScrapedProducts.length > 0) {
         allProducts = data.lastScrapedProducts;
         categoryInfo = data.lastScrapedMeta || categoryInfo;
 
-        // Varsa önbellekteki satıcı bilgilerini ürünlerle birleştir
-        const sellerCache = data.seller_cache || {};
+        // Ürünlerdeki eski satıcı verilerini temiz başlat
         allProducts.forEach(p => {
-          if (!p.seller && sellerCache[p.id]) {
-            p.seller = sellerCache[p.id].seller;
-            p.rawContract = sellerCache[p.id].rawContract;
-          }
+          delete p.seller;
+          delete p.rawContract;
         });
       }
     } catch (e) {
@@ -49,6 +50,10 @@ async function loadData() {
         const parsed = JSON.parse(local);
         allProducts = parsed.items || [];
         categoryInfo = parsed.meta || categoryInfo;
+        allProducts.forEach(p => {
+          delete p.seller;
+          delete p.rawContract;
+        });
       } catch (err) {
         console.error('JSON parse hatası:', err);
       }
@@ -69,7 +74,7 @@ async function loadData() {
 }
 
 /**
- * Arayüz etkileşimlerini (arama, sıralama, butonlar) bağlar
+ * Arayüz etkileşimlerini bağlar
  */
 function setupUI() {
   const searchInput = document.getElementById('search-input');
@@ -133,7 +138,7 @@ function setupUI() {
     });
   }
 
-  // CSP Uyumlu Delegated Tıklama Dinleyicisi
+  // Kesin İndeks Bazlı Delegated Tıklama Dinleyicisi
   if (productContainer) {
     productContainer.addEventListener('click', (e) => {
       // 1. "Satıcı Bilgilerini Gör" Butonu
@@ -141,9 +146,11 @@ function setupUI() {
       if (sellerBtn) {
         e.preventDefault();
         e.stopPropagation();
-        const id = sellerBtn.dataset.id;
-        const url = sellerBtn.dataset.url;
-        openSellerModal(id, url);
+        const index = parseInt(sellerBtn.dataset.index, 10);
+        const item = filteredProducts[index];
+        if (item) {
+          openSellerModal(item);
+        }
         return;
       }
 
@@ -161,7 +168,7 @@ function setupUI() {
 }
 
 /**
- * Fiyat metnini sayıya çevirir (Örn: "149,90 TL" -> 149.9)
+ * Fiyat metnini sayıya çevirir
  */
 function parsePrice(priceStr) {
   if (!priceStr) return 0;
@@ -196,7 +203,7 @@ function applySort() {
 }
 
 /**
- * Ürünleri alt alta DOM'a basar (Inline onclick kullanılmaz!)
+ * Ürünleri alt alta DOM'a basar (Her butona kesin indeks atanır)
  */
 function renderProducts() {
   const container = document.getElementById('product-list');
@@ -228,8 +235,8 @@ function renderProducts() {
 
   const fallbackImg = 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22130%22%20height%3D%22170%22%20viewBox%3D%220%200%20130%20170%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%23f1f5f9%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20fill%3D%22%2394a3b8%22%20font-size%3D%2213%22%20font-family%3D%22sans-serif%22%3EG%C3%B6rsel%20Yok%3C%2Ftext%3E%3C%2Fsvg%3E';
 
-  const html = filteredProducts.map(item => `
-    <div class="product-card-row" id="product-card-${escapeHtml(item.id || '')}">
+  const html = filteredProducts.map((item, index) => `
+    <div class="product-card-row" id="product-card-${index}">
       <!-- Görsel -->
       <div class="card-img-wrap">
         <img class="card-img" src="${item.imageUrl || fallbackImg}" alt="${escapeHtml(item.title || '')}" loading="lazy" onerror="this.onerror=null; this.src='${fallbackImg}';" />
@@ -256,10 +263,10 @@ function renderProducts() {
           ${item.id ? `<span class="card-id-tag">ID: ${escapeHtml(item.id)}</span>` : ''}
         </div>
 
-        ${item.seller?.mersis ? `
+        ${item.seller?.taxNo ? `
           <div class="card-seller-details-inline">
-            <span><b>MERSİS:</b> ${escapeHtml(item.seller.mersis)}</span>
-            ${item.seller.taxNo ? `<span>• <b>VKN:</b> ${escapeHtml(item.seller.taxNo)}</span>` : ''}
+            <span><b>VKN:</b> ${escapeHtml(item.seller.taxNo)}</span>
+            ${item.seller.mersis ? `<span>• <b>MERSİS:</b> ${escapeHtml(item.seller.mersis)}</span>` : ''}
           </div>
         ` : ''}
       </div>
@@ -272,7 +279,7 @@ function renderProducts() {
         </div>
 
         <button class="card-btn-seller ${item.seller ? 'has-seller' : ''}" 
-                data-id="${escapeHtml(item.id || '')}" 
+                data-index="${index}"
                 data-url="${escapeHtml(item.url || '')}">
           🏢 ${item.seller ? 'Satıcı Bilgilerini İncele' : 'Satıcı Bilgilerini Gör'}
         </button>
@@ -294,26 +301,8 @@ function renderProducts() {
 /**
  * Satıcı Bilgileri Modalı Açma ve Yönetimi
  */
-window.openSellerModal = async function(productId, productUrl) {
-  console.log('openSellerModal çalıştırıldı. ProductId:', productId, 'URL:', productUrl);
-
-  // Ürünü bul
-  let item = allProducts.find(p => productId && String(p.id) === String(productId));
-  if (!item && productUrl) {
-    item = allProducts.find(p => p.url === productUrl);
-  }
-  if (!item && productId) {
-    item = allProducts.find(p => p.url && p.url.includes(`-p-${productId}`));
-  }
-  if (!item && productUrl) {
-    item = { id: productId || '', url: productUrl, title: 'Trendyol Ürünü', price: '-' };
-  }
-
-  if (!item) {
-    console.error('Ürün bulunamadı:', productId, productUrl);
-    alert('Ürün bilgisi bulunamadı.');
-    return;
-  }
+window.openSellerModal = function(item) {
+  if (!item) return;
 
   currentActiveItem = item;
 
@@ -328,18 +317,9 @@ window.openSellerModal = async function(productId, productUrl) {
 
   if (overlay) {
     overlay.style.display = 'flex';
-  } else {
-    console.error('#seller-modal-overlay elementi DOM\'da bulunamadı!');
   }
 
-  // Eğer ürünün satıcı bilgileri zaten varsa hemen göster
-  if (item.seller && item.seller.title) {
-    showModalState('success');
-    renderSellerDetails(item.seller, item.rawContract);
-    return;
-  }
-
-  // Henüz yoksa çekme akışını başlat
+  // Her zaman o ürün için taze sorgulama yap
   startFetchSellerInfo(item);
 };
 
@@ -364,33 +344,31 @@ function showModalState(stateName) {
 }
 
 /**
- * Arka planda satıcı bilgilerini çekme akışı
+ * Arka planda o ürünün satıcı bilgilerini taze çeker
  */
 async function startFetchSellerInfo(item) {
   showModalState('loading');
-  updateLoadingStep(1, 'Ürün sepete ekleniyor...');
+  updateLoadingStep(1, 'Sepet kontrol ediliyor ve önceki ürünler temizleniyor...');
 
-  // Eklenti ortamı kontrolü
   const isExtensionContext = typeof chrome !== 'undefined' && chrome.runtime && !!chrome.runtime.id;
   if (!isExtensionContext) {
     showModalState('error');
     const errMsgEl = document.getElementById('modal-error-msg');
     if (errMsgEl) {
-      errMsgEl.innerHTML = 'Eklenti arka plan servisine ulaşılamadı.<br><small>Lütfen sonuç sayfasını eklenti üzerinden açtığınızdan emin olun veya sözleşme metnini doğrudan yapıştırın.</small>';
+      errMsgEl.innerHTML = 'Eklenti arka plan servisine ulaşılamadı.<br><small>Lütfen sözleşme metnini doğrudan yapıştırın.</small>';
     }
     return;
   }
 
   try {
     const step2Timer = setTimeout(() => {
-      updateLoadingStep(2, 'Ödeme sayfasına bağlanılıyor (/sepetim/odeme)...');
-    }, 2500);
+      updateLoadingStep(2, 'Hedef ürün sepete ekleniyor...');
+    }, 2800);
 
     const step3Timer = setTimeout(() => {
-      updateLoadingStep(3, 'Mesafeli satış sözleşmesi taranıyor...');
+      updateLoadingStep(3, 'Ödeme sayfasından Mesafeli Satış Sözleşmesi ve satıcı bilgileri çözümleniyor...');
     }, 6000);
 
-    // Background service worker'a mesaj gönder
     const response = await new Promise((resolve) => {
       chrome.runtime.sendMessage({
         action: 'FETCH_SELLER_INFO',
@@ -409,28 +387,19 @@ async function startFetchSellerInfo(item) {
       });
     });
 
-    if (response.notLoggedIn) {
-      showModalState('login');
-      return;
-    }
-
     if (response.success && response.seller) {
-      // Başarılı: Ürüne ve önbelleğe kaydet
       item.seller = response.seller;
       item.rawContract = response.rawContract || '';
-      saveSellerCache(item.id, item.seller, item.rawContract);
 
-      // Kartı ve listeyi güncelle
       renderProducts();
-
-      // Detayları modalda göster
       showModalState('success');
       renderSellerDetails(item.seller, item.rawContract);
+    } else if (response.notLoggedIn) {
+      showModalState('login');
     } else {
-      // Hata durumu
       const errMsgEl = document.getElementById('modal-error-msg');
       if (errMsgEl) {
-        errMsgEl.textContent = response.error || 'Satıcı bilgileri sözleşmeden çekilemedi.';
+        errMsgEl.textContent = response.error || 'Satıcı bilgileri tespit edilemedi.';
       }
       showModalState('error');
     }
@@ -483,28 +452,12 @@ function renderSellerDetails(seller, rawContract) {
 
   let phoneStr = seller.phone || '';
   if (seller.fax && seller.fax !== seller.phone) {
-    phoneStr += (phoneStr ? ' | Faks: ' : 'Faks: ') + seller.fax;
+    phoneStr += (phoneStr ? ' | ' : '') + seller.fax;
   }
   if (elPhone) elPhone.textContent = phoneStr || 'Belirtilmemiş';
 
   if (elAddress) elAddress.textContent = seller.address || 'Belirtilmemiş';
-  if (elRaw) elRaw.textContent = rawContract || seller.rawSection || 'Sözleşme metni mevcut değil.';
-}
-
-/**
- * Önbelleğe kaydeder
- */
-async function saveSellerCache(productId, seller, rawContract) {
-  if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-    try {
-      const data = await chrome.storage.local.get(['seller_cache']);
-      const cache = data.seller_cache || {};
-      cache[productId] = { seller, rawContract, savedAt: Date.now() };
-      await chrome.storage.local.set({ seller_cache: cache });
-    } catch (e) {
-      console.warn('Cache yazılamadı:', e);
-    }
-  }
+  if (elRaw) elRaw.textContent = rawContract || seller.rawSection || 'Doğrudan ürün sayfasından çekilen resmi bilgiler listelenmiştir.';
 }
 
 /**
@@ -517,6 +470,7 @@ function setupModalEvents() {
   const closeBottomBtn = document.getElementById('btn-close-modal-bottom');
   const cancelFetchBtn = document.getElementById('btn-cancel-fetch');
   const retryBtn = document.getElementById('btn-retry-fetch');
+  const refreshBtn = document.getElementById('btn-refresh-seller');
   const loginBtn = document.getElementById('btn-modal-login');
   const goCheckoutBtn = document.getElementById('btn-go-checkout');
   const copyAllBtn = document.getElementById('btn-copy-all-seller');
@@ -531,6 +485,15 @@ function setupModalEvents() {
   if (closeBtn) closeBtn.addEventListener('click', closeSellerModal);
   if (closeBottomBtn) closeBottomBtn.addEventListener('click', closeSellerModal);
   if (cancelFetchBtn) cancelFetchBtn.addEventListener('click', closeSellerModal);
+
+  // Yeniden Sorgula Butonu
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', () => {
+      if (currentActiveItem) {
+        startFetchSellerInfo(currentActiveItem);
+      }
+    });
+  }
 
   // Overlay dışına tıklayınca kapat
   if (overlay) {
@@ -614,13 +577,12 @@ function setupModalEvents() {
           if (currentActiveItem) {
             currentActiveItem.seller = parsed.seller;
             currentActiveItem.rawContract = text;
-            saveSellerCache(currentActiveItem.id, parsed.seller, text);
             renderProducts();
           }
           showModalState('success');
           renderSellerDetails(parsed.seller, text);
         } else {
-          alert('Metin içerisinde satıcı bilgileri (Ticaret Unvanı / MERSİS / Adres) tespit edilemedi.');
+          alert('Metin içerisinde satıcı bilgileri tespit edilemedi.');
         }
       }
     });
@@ -635,9 +597,8 @@ function setupModalEvents() {
         `Ticaret Unvanı: ${s.title || '-'}\n` +
         `MERSİS Numarası: ${s.mersis || '-'}\n` +
         `Vergi Kimlik Numarası: ${s.taxNo || '-'}\n` +
-        `Telefon: ${s.phone || '-'}\n` +
-        `Faks: ${s.fax || '-'}\n` +
-        `Adres: ${s.address || '-'}`;
+        `İletişim / E-posta: ${s.phone || '-'}\n` +
+        `Adres / Şehir: ${s.address || '-'}`;
 
       try {
         await navigator.clipboard.writeText(copyText);

@@ -9,22 +9,29 @@
  * - Telefon Numarası
  * - Faks Numarası
  * gibi yasal zorunlu bilgilerini yüksek doğrulukla ayıklar.
+ * Birden fazla satıcı içeren sepet sözleşmelerinde hedef ürüne/satıcıya göre akıllı eşleştirme yapar.
  */
 
 const SellerParser = {
   /**
-   * Sözleşme metninden belirli bir bölümü ayıklar.
+   * Sözleşme metnindeki tüm "SATICI BİLGİLERİ" bloklarını tespit eder.
+   * Sepette birden fazla farklı satıcıya ait ürün olduğunda her satıcıyı ayrı ayrı ayıklar.
    * @param {string} text - Tam sözleşme metni
-   * @param {string} startPattern - Bölüm başlığı regex kalıbı
-   * @param {Array<string>} endPatterns - Bölümü sonlandıran başlık regex kalıpları
-   * @returns {string}
+   * @returns {Array<Object>}
    */
-  extractSection(text, startPattern, endPatterns) {
-    if (!text) return '';
-    const endCombined = endPatterns.join('|');
-    const regex = new RegExp(startPattern + '([\\s\\S]*?)(?=' + endCombined + '|$)', 'i');
-    const match = text.match(regex);
-    return match ? match[1] : '';
+  parseAllSellers(text) {
+    if (!text) return [];
+
+    const regex = /SATICI\s+BİLGİLERİ([\s\S]*?)(?=(?:SATICI\s+BİLGİLERİ|ELEKTRONİK\s+TİCARET|FATURA\s+BİLGİLERİ|6\.\s+ÜRÜN|7\.\s+GENEL|$))/gi;
+    const matches = [...text.matchAll(regex)];
+
+    if (matches.length === 0) {
+      // Tek bir bölüm varsa veya başlık farklıysa
+      const single = this.parseKeyValueLines(text);
+      return (single.title || single.taxNo || single.mersis) ? [single] : [];
+    }
+
+    return matches.map(m => this.parseKeyValueLines(m[1]));
   },
 
   /**
@@ -86,11 +93,60 @@ const SellerParser = {
   },
 
   /**
-   * Ham sözleşme metnini analiz edip Satıcı, Alıcı ve Aracı Hizmet Sağlayıcı bilgilerini döner.
+   * Ayrıştırılan satıcılar arasından hedef ürün/satıcı ipucuna en uygun olanını bulur.
+   * @param {Array<Object>} sellers 
+   * @param {Object} targetHint - { officialName, name, taxNumber, title }
+   * @returns {Object|null}
+   */
+  findBestMatchingSeller(sellers, targetHint) {
+    if (!sellers || sellers.length === 0) return null;
+    if (sellers.length === 1) return sellers[0];
+
+    if (!targetHint) {
+      // İpucu yoksa en son eklenen satıcıyı al (genellikle sepete en son eklenen ürün sözleşmenin sonunda veya son bloktadır)
+      return sellers[sellers.length - 1];
+    }
+
+    const norm = (s) => (s || '').toLocaleLowerCase('tr-TR').replace(/[^a-z0-9]/gi, '');
+    const targetOfficial = norm(targetHint.officialName);
+    const targetName = norm(targetHint.name);
+    const targetTax = (targetHint.taxNumber || '').trim();
+
+    // 1. Vergi Numarası ile kesin eşleştirme
+    if (targetTax) {
+      const byTax = sellers.find(s => s.taxNo && s.taxNo.trim() === targetTax);
+      if (byTax) return byTax;
+    }
+
+    // 2. Resmi Şirket Unvanı (officialName) ile eşleştirme
+    if (targetOfficial) {
+      const byOfficial = sellers.find(s => {
+        const sTitle = norm(s.title);
+        return sTitle && (sTitle.includes(targetOfficial) || targetOfficial.includes(sTitle));
+      });
+      if (byOfficial) return byOfficial;
+    }
+
+    // 3. Mağaza Adı (name) ile eşleştirme
+    if (targetName) {
+      const byName = sellers.find(s => {
+        const sTitle = norm(s.title);
+        return sTitle && (sTitle.includes(targetName) || targetName.includes(sTitle));
+      });
+      if (byName) return byName;
+    }
+
+    // 4. Varsayılan: Sepete en son eklenen ürün sözleşmenin son satıcısıdır
+    return sellers[sellers.length - 1];
+  },
+
+  /**
+   * Ham sözleşme metnini analiz edip Satıcı bilgilerini döner.
    * @param {string} contractText 
+   * @param {Object} [targetHint] - İsteğe bağlı hedef satıcı ipucu { officialName, name, taxNumber }
    * @returns {Object}
    */
-  parse(contractText) {
+  parse(contractText, targetHint = null) {
     if (!contractText || typeof contractText !== 'string') {
       return {
         success: false,
@@ -99,22 +155,17 @@ const SellerParser = {
       };
     }
 
-    // 1. "SATICI BİLGİLERİ" bölümünü izole et
-    const saticiSection = this.extractSection(
-      contractText,
-      'SATICI\\s+BİLGİLERİ',
-      [
-        'ELEKTRONİK\\s+TİCARET',
-        'FATURA\\s+BİLGİLERİ',
-        'ALICI\\s+BİLGİLERİ',
-        '6\\.\\s+ÜRÜN',
-        '7\\.\\s+GENEL\\s+HÜKÜMLER'
-      ]
-    ) || contractText;
+    // 1. Sözleşmedeki tüm satıcı bloklarını ayıkla
+    const allSellers = this.parseAllSellers(contractText);
 
-    const seller = this.parseKeyValueLines(saticiSection);
+    // 2. Hedef satıcıyı seç
+    let seller = this.findBestMatchingSeller(allSellers, targetHint);
 
-    // Eğer izole bölümden bir şey çıkmadıysa tüm metin üzerinde regex araması yap (Fallback)
+    if (!seller) {
+      seller = this.parseKeyValueLines(contractText);
+    }
+
+    // Fallback: Doğrudan Regex taraması
     if (!seller.title) {
       const titleMatch = contractText.match(/Satıcının\s+Ticaret\s+Unvanı[^\n\r:\t]*[:\t]+([^\n\r]+)/i);
       if (titleMatch) seller.title = titleMatch[1].trim();
@@ -140,12 +191,19 @@ const SellerParser = {
       if (faxMatch) seller.fax = faxMatch[1].trim();
     }
 
+    // Eğer targetHint'te olup sözleşmede çıkmayan alanlar varsa birleştir (Örn: Vergi No veya Unvan)
+    if (targetHint) {
+      if (!seller.title && targetHint.officialName) seller.title = targetHint.officialName;
+      if (!seller.taxNo && targetHint.taxNumber) seller.taxNo = targetHint.taxNumber;
+      if (!seller.address && targetHint.cityName) seller.address = targetHint.cityName;
+    }
+
     const hasAnyField = Boolean(seller.title || seller.mersis || seller.taxNo || seller.address);
 
     return {
       success: hasAnyField,
       seller,
-      rawSection: saticiSection.trim(),
+      totalSellersInContract: allSellers.length,
       rawContract: contractText
     };
   }
