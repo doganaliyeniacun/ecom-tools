@@ -60,7 +60,7 @@ async function handleFetchSellerInfo(data) {
   let tabId = null;
 
   try {
-    // 1. Arka planda sepet sayfasını aç ve gerçekten yüklenene kadar bekle
+    // 1. Arka planda sepet sayfasını aç ve yüklenmesini bekle
     const tab = await createTabAndWait('https://www.trendyol.com/sepetim', 25000);
     tabId = tab.id;
 
@@ -185,72 +185,121 @@ async function handleFetchSellerInfo(data) {
       };
     }
 
-    // 7. Ödeme sayfasında mesafeli satış sözleşmesini bul ve aç
+    // 7. Ödeme sayfasında mesafeli satış sözleşmesini aç ve gerçek modal metnini al
     const contractResult = await executeScriptWithTimeout(tabId, async () => {
-      const hasContractData = (str) => {
-        if (!str || str.length < 50) return false;
-        const s = str.toLocaleLowerCase('tr-TR');
-        return s.includes('satıcı bilgileri') || s.includes('satici bilgileri') || (s.includes('mesafeli') && s.includes('sözleşme'));
+      const norm = (s) => (s || '')
+        .replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i')
+        .replace(/ş/g, 's').replace(/Ş/g, 's').replace(/ç/g, 'c')
+        .replace(/Ç/g, 'c').replace(/ğ/g, 'g').replace(/Ğ/g, 'g')
+        .replace(/ö/g, 'o').replace(/Ö/g, 'o').replace(/ü/g, 'u')
+        .replace(/Ü/g, 'u').toLowerCase();
+
+      // Gerçek sözleşme metni kontrolü: Sadece onay kutusu etiketini değil, sözleşmenin asıl içeriğini denetler
+      const isActualContractText = (str) => {
+        if (!str || str.length < 150) return false;
+        const n = norm(str);
+        const hasSellerHeader = n.includes('satici bilgileri') || n.includes('saticinin ticaret') || n.includes('satici unvan');
+        const hasSellerFields = n.includes('mersis') || n.includes('vergi') || n.includes('saticinin adresi');
+        const hasClauses = n.includes('taraflar') || n.includes('sozlesmenin konusu') || n.includes('tanimlar');
+        return (hasSellerHeader && (hasSellerFields || hasClauses)) || (hasSellerFields && hasClauses);
       };
 
-      // 1. Doğrudan sayfada sözleşme metni açık mı kontrol et
-      if (hasContractData(document.body.innerText)) {
-        return { success: true, text: document.body.innerText };
+      // A. Sayfada halihazırda açılmış bir modal var mı?
+      const existingModals = document.querySelectorAll(
+        'div[class*="modal" i], div[class*="dialog" i], div[class*="popup" i], div[role="dialog"], .ty-modal, .ty-dialog, [aria-modal="true"]'
+      );
+      for (const m of existingModals) {
+        const txt = m.innerText || m.textContent || '';
+        if (isActualContractText(txt)) {
+          return { success: true, text: txt };
+        }
       }
 
-      // 2. "Mesafeli Satış Sözleşmesi" veya "Ön Bilgilendirme" tetikleyicisini bul
-      const allClickable = Array.from(document.querySelectorAll('a, button, span, p, label'));
-      const contractLinks = allClickable.filter(el => {
-        const t = (el.textContent || '').toLocaleLowerCase('tr-TR');
-        return (t.includes('mesafeli') && (t.includes('sözleşme') || t.includes('sozlesme'))) ||
-               t.includes('ön bilgilendirme') ||
-               t.includes('on bilgilendirme');
+      // B. "Mesafeli Satış Sözleşmesi" veya "Ön Bilgilendirme Formu" tetikleyicisini bul ve tıkla
+      const candidates = Array.from(document.querySelectorAll('a, button, [role="button"], span, p, label'));
+
+      // 1. Tercih: Doğrudan <a> veya <button> olan ve metninde "mesafeli satış sözleşmesi" geçen
+      let targetTrigger = candidates.find(el => {
+        const t = norm(el.textContent);
+        const isClickable = el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button';
+        return isClickable && t.includes('mesafeli') && (t.includes('sozlesme') || t.includes('satis'));
       });
 
-      if (contractLinks.length > 0) {
-        const targetLink = contractLinks.find(el => el.tagName === 'A' || el.tagName === 'BUTTON') || contractLinks[0];
-        targetLink.click();
+      // 2. Tercih: Yaprak (leaf - alt elemanı olmayan) düğümler
+      if (!targetTrigger) {
+        targetTrigger = candidates.find(el => {
+          if (el.children.length > 0) return false;
+          const t = norm(el.textContent);
+          return t.includes('mesafeli') && t.includes('sozlesme');
+        });
+      }
 
-        // Modalın DOM'a düşmesini bekle (maksimum 5 saniye)
-        for (let i = 0; i < 25; i++) {
-          await new Promise(r => setTimeout(r, 200));
+      // 3. Tercih: "Ön Bilgilendirme" bağlantısı (aynı satıcı verilerini içerir)
+      if (!targetTrigger) {
+        targetTrigger = candidates.find(el => {
+          const t = norm(el.textContent);
+          const isClickable = el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button';
+          return isClickable && t.includes('on bilgilendirme');
+        });
+      }
 
-          const modals = document.querySelectorAll('div[class*="modal" i], div[class*="dialog" i], div[class*="popup" i], div[role="dialog"]');
-          for (const modal of modals) {
-            if (hasContractData(modal.innerText)) {
-              return { success: true, text: modal.innerText };
+      // 4. Tercih: Genel sözleşme bağlantısı
+      if (!targetTrigger) {
+        targetTrigger = candidates.find(el => {
+          const t = norm(el.textContent);
+          return t.includes('mesafeli') && (t.includes('sozlesme') || t.includes('sozlesmesini'));
+        });
+      }
+
+      if (targetTrigger) {
+        try { targetTrigger.scrollIntoView({ behavior: 'instant', block: 'center' }); } catch (_) {}
+        const mouseEvt = new MouseEvent('click', { bubbles: true, cancelable: true, view: window });
+        targetTrigger.dispatchEvent(mouseEvt);
+        targetTrigger.click();
+      }
+
+      // C. Modalın açılmasını bekle (en fazla 7 saniye)
+      for (let i = 0; i < 35; i++) {
+        await new Promise(r => setTimeout(r, 200));
+
+        const modals = document.querySelectorAll(
+          'div[class*="modal" i], div[class*="dialog" i], div[class*="popup" i], div[role="dialog"], .ty-modal, .ty-dialog, [aria-modal="true"]'
+        );
+        for (const modal of modals) {
+          const text = modal.innerText || modal.textContent || '';
+          if (isActualContractText(text)) {
+            return { success: true, text };
+          }
+        }
+
+        // Sayfa genelinde açılmış görünür katman kontrolü
+        if (isActualContractText(document.body.innerText)) {
+          return { success: true, text: document.body.innerText };
+        }
+
+        // Iframe kontrolü
+        const iframes = document.querySelectorAll('iframe');
+        for (const f of iframes) {
+          try {
+            const doc = f.contentDocument || f.contentWindow.document;
+            if (doc && isActualContractText(doc.body.innerText)) {
+              return { success: true, text: doc.body.innerText };
             }
-          }
-
-          if (hasContractData(document.body.innerText)) {
-            return { success: true, text: document.body.innerText };
-          }
+          } catch (_) {}
         }
       }
 
-      // 3. Fallback: Iframe kontrolü
-      const iframes = document.querySelectorAll('iframe');
-      for (const f of iframes) {
-        try {
-          const doc = f.contentDocument || f.contentWindow.document;
-          if (doc && hasContractData(doc.body.innerText)) {
-            return { success: true, text: doc.body.innerText };
-          }
-        } catch (e) {
-          // Cross-origin
-        }
-      }
-
-      // 4. Fallback: Sayfadaki script tagleri
-      for (const s of document.querySelectorAll('script')) {
-        if (hasContractData(s.textContent)) {
-          return { success: true, text: s.textContent };
-        }
+      // D. Fallback: Açılan herhangi bir modal varsa onun metnini al
+      const anyModal = Array.from(document.querySelectorAll('div[class*="modal" i], div[class*="dialog" i], div[role="dialog"], .ty-modal'))
+        .filter(m => (m.innerText || '').length > 100);
+      if (anyModal.length > 0) {
+        anyModal.sort((a, b) => (b.innerText || '').length - (a.innerText || '').length);
+        return { success: true, text: anyModal[0].innerText };
       }
 
       return {
         success: false,
-        error: 'Ödeme sayfasında Mesafeli Satış Sözleşmesi bağlantısı veya metni bulunamadı.'
+        error: 'Ödeme sayfasında Mesafeli Satış Sözleşmesi bağlantısı tıklandı ancak sözleşme penceresi açılamadı.'
       };
     });
 
@@ -271,6 +320,8 @@ async function handleFetchSellerInfo(data) {
 
     const parsed = parser.parse(contractResult.text, targetHint);
     if (!parsed.success) {
+      // Ayrıştırılamadıysa hata detayında ham metnin bir kısmını günlüğe yaz
+      console.warn('Sözleşme metni ayrıştırılamadı. Ham metin başlangıcı:', contractResult.text.slice(0, 300));
       throw new Error('Sözleşme bulundu ancak satıcı bilgileri ayrıştırılamadı.');
     }
 
