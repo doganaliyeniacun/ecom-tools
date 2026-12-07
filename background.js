@@ -1,16 +1,53 @@
 /**
- * Trendyol Genel Marka Avcısı - Background Service Worker (Manifest V3)
- * Arka planda sepeti temizler, ürünün kendi resmi satıcısını tespit edip
- * sepete ekler ve ödeme sayfasındaki sözleşmeden o satıcının yasal MERSİS/Adres/VKN verilerini çeker.
+ * E-Ticaret & Reklam Avcısı - Birleşik Background Service Worker (Manifest V3)
+ * 1. Trendyol: Arka planda sepeti temizler, hedef ürünü sepete ekleyip ödeme
+ *    sayfasındaki sözleşmeden resmi MERSİS/Adres/VKN verilerini çeker.
+ * 2. Meta Ad Spy: Hedef domainlere CORS olmadan fetch atarak Shopify tespiti
+ *    yapar ve kreatif medya dosyalarını Chrome Downloads API ile indirir.
  */
 
 try {
-  importScripts('utils/seller-parser.js');
+  importScripts('utils/seller-parser.js', 'utils/shopify-detector.js');
 } catch (e) {
-  console.warn('seller-parser importScripts uyarısı:', e);
+  console.warn('Yardımcı modül importScripts uyarısı:', e);
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (!message) {
+    return false;
+  }
+
+  // --- Meta Ad Spy Mesajları ---
+  if (message.type === 'CHECK_SHOPIFY') {
+    const detector = self.ShopifyDetector || globalThis.ShopifyDetector;
+    if (!detector) {
+      sendResponse({ isShopify: false, domain: '' });
+      return false;
+    }
+    detector.checkShopifyDomain(message.domain)
+      .then((isShopify) => {
+        sendResponse({ isShopify, domain: detector.normalizeDomain(message.domain) });
+      })
+      .catch(() => {
+        sendResponse({ isShopify: false, domain: detector.normalizeDomain(message.domain) });
+      });
+    return true;
+  }
+
+  if (message.type === 'DOWNLOAD_MEDIA') {
+    const detector = self.ShopifyDetector || globalThis.ShopifyDetector;
+    const items = Array.isArray(message.items) ? message.items : [];
+    if (!detector) {
+      sendResponse({ ok: false, started: 0, failed: items.length });
+      return false;
+    }
+    detector.downloadMediaItems(items)
+      .then((result) => sendResponse({ ok: true, ...result }))
+      .catch(() => sendResponse({ ok: false, started: 0, failed: items.length }));
+    return true;
+  }
+
+  // --- Trendyol Genel Marka Avcısı Mesajları ---
   if (message.action === 'FETCH_SELLER_INFO') {
     handleFetchSellerInfo(message)
       .then(result => sendResponse(result))
@@ -27,20 +64,22 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === 'OPEN_CHECKOUT') {
     chrome.tabs.create({ url: 'https://www.trendyol.com/sepetim/odeme', active: true });
     sendResponse({ success: true });
-    return true;
+    return false;
   }
 
   if (message.action === 'OPEN_LOGIN') {
     chrome.tabs.create({ url: 'https://www.trendyol.com/giris', active: true });
     sendResponse({ success: true });
-    return true;
+    return false;
   }
 
   if (message.action === 'RELOAD_EXTENSION') {
     chrome.runtime.reload();
     sendResponse({ success: true });
-    return true;
+    return false;
   }
+
+  return false;
 });
 
 /**

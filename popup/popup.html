@@ -2,61 +2,129 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <title>Trendyol Genel Marka Avcısı</title>
+  <title>E-Ticaret &amp; Reklam Avcısı</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="popup-container">
     <div class="popup-header">
       <div class="header-brand">
-        <span class="brand-badge">TY</span>
+        <span class="brand-badge">TY+</span>
         <div>
-          <h2>Marka Avcısı</h2>
-          <span class="brand-sub">Genel Marka &amp; Scraper</span>
+          <h2>E-Ticaret &amp; Reklam Avcısı</h2>
+          <span class="brand-sub">Trendyol Scraper &amp; Meta Ad Spy</span>
         </div>
       </div>
+      <span class="version-pill">v2.0</span>
     </div>
 
-    <!-- Active Tab Status -->
-    <div id="tab-status-card" class="card">
-      <div id="status-indicator" class="status-indicator ready"></div>
-      <div class="status-text">
-        <div id="status-title" class="status-title">Trendyol Hazır</div>
-        <div id="status-desc" class="status-desc">Sayfadaki genel markalı ürünler taranabilir.</div>
+    <!-- Modül Sekmeleri -->
+    <div class="module-tabs" role="tablist">
+      <button type="button" id="tab-btn-trendyol" class="module-tab is-active" data-tab="trendyol" role="tab" aria-selected="true">
+        🏷️ Trendyol Avcısı
+      </button>
+      <button type="button" id="tab-btn-meta" class="module-tab" data-tab="meta" role="tab" aria-selected="false">
+        🕵️ Meta Ad Spy
+      </button>
+    </div>
+
+    <!-- TAB 1: TRENDYOL -->
+    <section id="panel-trendyol" class="tab-panel is-active">
+      <div class="card">
+        <div id="ty-status-indicator" class="status-indicator ready"></div>
+        <div class="status-text">
+          <div id="ty-status-title" class="status-title">Trendyol Kontrol Ediliyor</div>
+          <div id="ty-status-desc" class="status-desc">Sayfa durumu kontrol ediliyor...</div>
+        </div>
       </div>
-    </div>
 
-    <!-- Actions -->
-    <div class="actions">
-      <button id="btn-open-panel" class="btn btn-primary">
-        🚀 Paneli Aç &amp; Taramaya Başla
-      </button>
+      <div class="actions">
+        <button id="btn-open-panel" class="btn btn-primary">
+          🚀 Paneli Aç &amp; Taramaya Başla
+        </button>
 
-      <button id="btn-view-results" class="btn btn-outline" style="display: none;">
-        🖼️ Sonuçları Ayrı Sayfada Aç
-      </button>
+        <button id="btn-view-results" class="btn btn-outline" style="display: none;">
+          🖼️ Sonuçları Ayrı Sayfada Aç
+        </button>
 
-      <button id="btn-go-bestseller" class="btn btn-outline">
-        🛍️ Çok Satanlar Kategorisini Aç
-      </button>
-    </div>
+        <button id="btn-go-bestseller" class="btn btn-outline">
+          🛍️ Çok Satanlar Kategorisini Aç
+        </button>
+      </div>
 
-    <div class="quick-info">
-      <h4>Nasıl Kullanılır?</h4>
-      <ol>
-        <li>Trendyol'da herhangi bir kategori veya çok satanlar sayfasına gidin.</li>
-        <li>Sayfanın sağ alt köşesinde beliren <b>Genel Marka Avcısı</b> panelinden <b>"Taramayı Başlat"</b>a tıklayın.</li>
-        <li>Uygulama otomatik olarak aşağı kaydırır, markasız/genel markalı ürünleri toplar.</li>
-        <li>İstediğiniz an <b>Excel (CSV)</b>, <b>JSON</b> veya <b>Kopyala</b> ile listeyi kaydedin.</li>
-      </ol>
-    </div>
+      <div class="quick-info">
+        <h4>Trendyol Nasıl Kullanılır?</h4>
+        <ol>
+          <li>Trendyol'da herhangi bir kategori veya çok satanlar sayfasına gidin.</li>
+          <li>Sağ alt köşedeki <b>Genel Marka Avcısı</b> panelinden <b>"Taramayı Başlat"</b>a tıklayın.</li>
+          <li>Markasız/genel markalı ürünleri otomatik toplayın, <b>CSV / JSON</b> aktarın veya satıcı sözleşmelerini inceleyin.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- TAB 2: META AD SPY -->
+    <section id="panel-meta" class="tab-panel">
+      <div class="card">
+        <div id="meta-status-indicator" class="status-indicator warning"></div>
+        <div class="status-text">
+          <div id="meta-status-title" class="status-title">Meta Reklam Kütüphanesi</div>
+          <div id="meta-status-desc" class="status-desc">Durum kontrol ediliyor...</div>
+        </div>
+      </div>
+
+      <div id="meta-live-stats" class="mini-stats-grid" style="display: none;">
+        <div class="mini-stat-box">
+          <span class="mini-stat-label">Yüklü Kart</span>
+          <strong id="meta-stat-total">0</strong>
+        </div>
+        <div class="mini-stat-box">
+          <span class="mini-stat-label">Görünür</span>
+          <strong id="meta-stat-visible">0</strong>
+        </div>
+        <div class="mini-stat-box">
+          <span class="mini-stat-label">Shopify</span>
+          <strong id="meta-stat-shopify">0</strong>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-open-meta" class="btn btn-meta">
+          🕵️ Meta Reklam Kütüphanesini Aç
+        </button>
+        <button id="btn-meta-focus-settings" class="btn btn-outline" style="display: none;">
+          ⚙️ Sayfadaki My Filter Ayarını Aç
+        </button>
+      </div>
+
+      <div class="keyword-card">
+        <div class="keyword-card-head">
+          <label for="popup-meta-keywords">My Filter Anahtar Kelimeleri</label>
+          <span id="popup-meta-kw-count" class="kw-count-badge">0</span>
+        </div>
+        <p class="keyword-card-desc">Hedef URL içinde aranacak kelimeleri virgülle ayırın (ör. utm, products, indirim).</p>
+        <input type="text" id="popup-meta-keywords" class="popup-input" placeholder="utm, products, indirim" />
+        <div class="keyword-actions">
+          <button type="button" id="btn-meta-kw-clear" class="btn-sm btn-sm-ghost">Temizle</button>
+          <button type="button" id="btn-meta-kw-save" class="btn-sm btn-sm-meta">Kaydet</button>
+        </div>
+        <div id="popup-meta-kw-feedback" class="kw-feedback"></div>
+      </div>
+
+      <div class="quick-info">
+        <h4>Meta Ad Spy Özellikleri</h4>
+        <ol>
+          <li><b>Only Shopify:</b> Reklam hedef domainlerini arka planda tarayıp Shopify mağazalarını rozetler ve filtreler.</li>
+          <li><b>Süre Filtresi:</b> 3 Weeks, 2 Weeks, 1 Week ve 3 Days aktiflik filtreleri uygular.</li>
+          <li><b>Download All:</b> Filtrelenmiş reklamların görsel/videolarını, CSV veya JSON çıktısını indirir.</li>
+        </ol>
+      </div>
+    </section>
 
     <div class="footer">
-      <span>v1.0.0 • Trendyol Scraper &amp; Exporter</span>
+      <span>v2.0.0 • Trendyol Marka Avcısı + Meta Ad Spy</span>
     </div>
   </div>
 
   <script src="popup.js"></script>
 </body>
 </html>
-

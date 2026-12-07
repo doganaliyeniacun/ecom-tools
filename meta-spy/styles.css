@@ -1,0 +1,345 @@
+/* Meta Ad Spy & Filter — Kontrol Çubuğu ve Rozet Stilleri */
+
+#masf-control-bar {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 10px;
+  margin-right: 8px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border: 1px solid #93c5fd;
+  box-shadow: 0 2px 8px rgba(30, 64, 175, 0.1);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: #1e3a8a;
+  position: relative;
+  z-index: 20;
+  box-sizing: border-box;
+}
+
+#masf-control-bar *,
+#masf-control-bar *::before,
+#masf-control-bar *::after {
+  box-sizing: border-box;
+}
+
+.masf-hidden {
+  display: none !important;
+}
+
+.masf-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* Temel Butonlar */
+.masf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid #bfdbfe;
+  background-color: #ffffff;
+  color: #1e40af;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.masf-btn:hover {
+  background-color: #eff6ff;
+  border-color: #60a5fa;
+}
+
+.masf-btn-primary {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(29, 78, 216, 0.28);
+}
+
+.masf-btn-primary:hover {
+  background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%);
+  border-color: #1e40af;
+  color: #ffffff;
+}
+
+.masf-btn-ghost {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+.masf-btn-ghost:hover {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+/* Checkbox'lı Filtre Hapları */
+.masf-check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid #bfdbfe;
+  background-color: #ffffff;
+  color: #1e3a8a;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.masf-check-pill:hover {
+  background-color: #eff6ff;
+  border-color: #60a5fa;
+}
+
+.masf-check-pill input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #1d4ed8;
+  cursor: pointer;
+}
+
+.masf-check-pill.is-active {
+  background-color: #1d4ed8;
+  border-color: #1e40af;
+  color: #ffffff;
+}
+
+.masf-check-pill.is-active input[type="checkbox"] {
+  accent-color: #93c5fd;
+}
+
+/* My Filter Grubu ve Ayar İkonu */
+.masf-myfilter-group {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.masf-myfilter-pill {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-right: none;
+}
+
+.masf-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 30px;
+  padding: 0;
+  border-radius: 0 7px 7px 0;
+  border: 1px solid #bfdbfe;
+  background-color: #f0f7ff;
+  color: #1d4ed8;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.masf-icon-btn:hover {
+  background-color: #dbeafe;
+  border-color: #60a5fa;
+}
+
+.masf-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: #dbeafe;
+  color: #1e40af;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.masf-check-pill.is-active .masf-mini-badge {
+  background-color: #ffffff;
+  color: #1d4ed8;
+}
+
+/* Süre Filtre Grubu */
+.masf-duration-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.masf-duration-btn.is-active {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #1e40af;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(29, 78, 216, 0.25);
+}
+
+/* Açılır Menüler (Dropdown & Ayar Popover) */
+.masf-dropdown-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.masf-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 185px;
+  padding: 6px;
+  border-radius: 9px;
+  background-color: #ffffff;
+  border: 1px solid #bfdbfe;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+  z-index: 9999;
+}
+
+.masf-menu-item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #1e293b;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.masf-menu-item:hover {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+}
+
+.masf-settings-popover {
+  width: 265px;
+  padding: 12px;
+}
+
+.masf-popover-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 3px;
+}
+
+.masf-popover-desc {
+  font-size: 11px;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.masf-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  font-size: 12px;
+  color: #0f172a;
+  outline: none;
+  margin-bottom: 9px;
+}
+
+.masf-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+}
+
+.masf-popover-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.masf-btn-sm {
+  height: 24px;
+  padding: 0 9px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+.masf-status-row {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid #bfdbfe;
+}
+
+.masf-status-text {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #1e3a8a;
+}
+
+/* Reklam Kartı Aktif Gün ve Shopify Rozetleri */
+.masf-days-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  width: fit-content;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: #eff6ff;
+  border: 1px solid #93c5fd;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.masf-shopify-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  width: fit-content;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #10b981;
+  border: 1px solid #059669;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  vertical-align: middle;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(5, 150, 105, 0.28);
+}
+
+.masf-shopify-icon {
+  width: 12px;
+  height: 12px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
